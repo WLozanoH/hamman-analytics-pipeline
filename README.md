@@ -73,6 +73,7 @@ Reads raw data from Excel sources.
 - **Pandas**
 - **OpenPyXL**
 - **python-dotenv**
+- **SQL Server** and **pyodbc**
 
 ---
 
@@ -82,12 +83,30 @@ Reads raw data from Excel sources.
 ```text
 src/
 ├── config.py
-├── etl.py
-└── run_pipeline.py
+├── etl.py                    # ETL estable; conserva la salida CSV
+├── run_pipeline.py           # Ejecuta solo Excel → CSV
+├── run_sql_pipeline.py       # Carga CSV → SQL Server
+├── run_full_pipeline.py      # Ejecuta ETL y SQL
+└── sql_pipeline/
+    ├── connection.py
+    ├── csv_source.py
+    ├── orchestrator.py
+    └── sql_files.py
+
+sql/
+├── 00_bootstrap_database.sql
+├── 03_create_raw_tables.sql
+├── 04_create_staging_tables.sql
+├── 05_create_dw_tables.sql
+├── 06_create_bi_views.sql
+└── 07–10_load_*.sql
+
+tests/
 
 data/
-├── raw/
-└── processed/
+├── raw/                      # No se versiona
+└── processed/                # No se versiona
+
 ```
 ---
 
@@ -113,16 +132,44 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 4. Create environment file
+### 4. Configure environment
 
-- Create a `.env` file in the project root based on .env.example
+Copy `.env.example` to `.env` and set the SQL Server instance available on your machine. The default authentication is Windows integrated authentication.
 
-
-### 5. How to Run
+### 5. Run Python ETL only
 
 ```bash
 python src/run_pipeline.py
 ```
+
+### 6. Load the cleaned CSV to SQL Server
+
+```bash
+python src/run_sql_pipeline.py
+```
+
+The first run creates missing database objects and loads the current snapshot. Re-running with the same file and pipeline version skips the load. To force a full refresh:
+
+```bash
+python src/run_sql_pipeline.py --force
+```
+
+### 7. Run the full Excel → Python → SQL pipeline
+
+On Windows:
+
+```bat
+run_full_pipeline.bat
+```
+
+The existing `run_local.bat` still runs only the Python ETL and CSV export. To run tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+More architecture and Power BI connection details: [`docs/ARQUITECTURA_SQL_MEDALLION.md`](docs/ARQUITECTURA_SQL_MEDALLION.md).
+
 
 ---
 
@@ -150,6 +197,19 @@ Ready for direct use in BI tools.
 - Modular and maintainable pipeline structure
 
 ---
+## SQL Server + Power BI
+
+The Python cleaning logic remains unchanged. SQL Server now applies a Bronze/Silver/Gold flow, builds a star schema, and exposes import-ready `bi.*` views for the existing Power BI model. Loads are transactional and idempotent: unchanged CSV snapshots are skipped; use `--force` for an explicit rebuild.
+
+- Bronze: `raw.sales_csv`
+- Silver: `staging.sales_clean` and `staging.sales_reject`
+- Gold: `dw.Dim_Client`, `dw.Dim_Service`, `dw.Dim_Payment`, `dw.Dim_Date`, `dw.Fact_Sales`
+- Power BI: `bi.Dim_Client`, `bi.Dim_Service`, `bi.Dim_Payment`, `bi.Dim_Date`, `bi.Fact_Sales`
+
+See [`docs/ARQUITECTURA_SQL_MEDALLION.md`](docs/ARQUITECTURA_SQL_MEDALLION.md) for procedure names, data rules, idempotency behavior, and the Power BI migration map.
+
+---
+
 ## 🔐 Notes
 
 - Sensitive data is not included in the repository.
