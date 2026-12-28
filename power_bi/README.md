@@ -72,6 +72,8 @@ Hallazgos principales:
 - **Medidas DAX:** ingresos, visitas, ticket promedio, clientes identificados/genéricos, nuevos/recurrentes, ingresos por fin de semana y por servicio/método de pago.
 - **Actualización:** el modelo usa modo Import y toma el snapshot generado por el pipeline SQL. Los detalles de las vistas y de la carga están en [`../sql/README.md`](../sql/README.md) y en [`../docs/ARQUITECTURA_SQL_MEDALLION.md`](../docs/ARQUITECTURA_SQL_MEDALLION.md).
 
+![Modelo estrella del tablero](images/modelo_estrella.png)
+
 ---
 
 ## Nota sobre datos sensibles

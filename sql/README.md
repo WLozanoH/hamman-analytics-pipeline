@@ -33,6 +33,12 @@ La carga es **transaccional e idempotente**: si el CSV no cambió, no vuelve a i
 
 ---
 
+## Relación entre tablas
+
+![Relación entre tablas del modelo estrella SQL](images/relaciones_tablas.png)
+
+---
+
 ## Scripts y orden
 
 ```text
