@@ -5,7 +5,6 @@ import csv
 from collections.abc import Iterator
 from pathlib import Path
 
-
 # ============================================================
 # CONFIGURACIÓN DEL CSV
 # ============================================================

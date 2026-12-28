@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
             force=args.force,
         )
 
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         # Informar el error por stderr y devolver un código de fallo.
         print(
             f"Error al cargar los datos en SQL Server "

@@ -9,16 +9,18 @@ try:
 except ImportError:  # pragma: no cover - permite importar como src.etl_pipeline
     from ..config import FILE_PATH
 
+logger = logging.getLogger(__name__)
+
 
 def extract_data():
     """Lee las hojas del excel necesarias para el ETL."""
-    logging.info("Leyendo archivo de Excel")
+    logger.info("Leyendo archivo de Excel")
 
     clientes = pd.read_excel(FILE_PATH, sheet_name="BASE DE DATOS", engine="openpyxl")
     diario = pd.read_excel(FILE_PATH, sheet_name="HAMMAM DIARIO", engine="openpyxl")
 
-    logging.info("Archivo leído correctamente")
-    logging.info(f"Registros clientes: {len(clientes)}")
-    logging.info(f"Registros diarios: {len(diario)}")
+    logger.info("Archivo leído correctamente")
+    logger.info(f"Registros clientes: {len(clientes)}")
+    logger.info(f"Registros diarios: {len(diario)}")
 
     return clientes, diario

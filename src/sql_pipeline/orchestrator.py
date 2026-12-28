@@ -17,7 +17,6 @@ from .connection import (
 from .csv_source import read_sales_csv
 from .sql_files import split_batches
 
-
 # ============================================================
 # CONFIGURACIÓN DEL PIPELINE
 # ============================================================

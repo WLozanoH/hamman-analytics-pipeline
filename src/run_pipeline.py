@@ -1,6 +1,7 @@
 # Orquestador de todo el pipeline controlado desde aquí
 from etl import run_etl
 
+
 def main():                                         # Función principal del script
     print("Pipeline iniciado correctamente 🚀")     # Muestra mensaje en consola
     run_etl()
