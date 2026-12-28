@@ -52,7 +52,6 @@ from .transactions import (
     select_columns,
 )
 
-
 # =========================================================
 # CONFIGURACIÓN
 # =========================================================
@@ -61,6 +60,8 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
+
+logger = logging.getLogger(__name__)
 
 pd.options.mode.chained_assignment = None
 
@@ -72,19 +73,19 @@ pd.options.mode.chained_assignment = None
 def run_etl():
     """Ejecuta la fase Extract del pipeline ETL."""
 
-    logging.info("Iniciando ETL")
+    logger.info("Iniciando ETL")
 
     # ================================
     # EXTRACT
     # ================================
 
     clientes, diario = extract_data()
-    logging.info("Fase Extract completada correctamente")
+    logger.info("Fase Extract completada correctamente")
 
     # ================================
     # CLEAN CLIENTES
     # ================================
-    logging.info("Iniciando fase clean clientes")
+    logger.info("Iniciando fase clean clientes")
 
     clientes = standardize_column_names(clientes)
     clientes = clean_specific_column(clientes, "nombre_y_apellido")
@@ -94,12 +95,12 @@ def run_etl():
 
     clientes_unicos = keep_unique_match_keys(clientes)
 
-    logging.info("Fase clean clientes completada correctamente")
+    logger.info("Fase clean clientes completada correctamente")
 
     # ================================
     # CLEAN TRANSACCIONES
     # ================================
-    logging.info("Iniciando fase clean transacciones")
+    logger.info("Iniciando fase clean transacciones")
 
     diario = standardize_column_names(diario)
     diario = remove_empty_rows(diario)
@@ -109,12 +110,12 @@ def run_etl():
     diario = clean_dates(diario)
     diario = create_extract_match_key_diario(diario)
 
-    logging.info("Fase clean transacciones completada correctamente.")
+    logger.info("Fase clean transacciones completada correctamente.")
 
     # ================================
     # MERGE & MATCHING
     # ================================
-    logging.info("Iniciando fase merge y matching")
+    logger.info("Iniciando fase merge y matching")
 
     diario = merge_clients_exact(diario, clientes_unicos)
 
@@ -136,12 +137,12 @@ def run_etl():
     diario = clear_generic_names_without_special_dni(diario)
     diario = fill_unknown_names(diario)
 
-    logging.info("Fase merge y matching completada correctamente")
+    logger.info("Fase merge y matching completada correctamente")
 
     # ================================
     # REGLAS DE NEGOCIO
     # ================================
-    logging.info("Iniciando fase reglas de negocio")
+    logger.info("Iniciando fase reglas de negocio")
 
     # ---- Total
     diario = clean_total(diario)
@@ -162,12 +163,12 @@ def run_etl():
     diario = extract_first_name(diario)
     diario = infer_gender_from_name(diario)
 
-    logging.info("Fase Reglas de negocio completada correctamente.")
+    logger.info("Fase Reglas de negocio completada correctamente.")
 
     # ================================
     # DATASET FINAL & LOAD
     # ================================
-    logging.info("Iniciando fase Validación y carga de datos")
+    logger.info("Iniciando fase Validación y carga de datos")
 
     # ---- Columnas seleccionadas
     diario = build_final_dataset(diario)
@@ -175,4 +176,4 @@ def run_etl():
     # ---- Load clean dataset
     load_data(diario)
 
-    logging.info("Fase validación y carga completada correctamente")
+    logger.info("Fase validación y carga completada correctamente")

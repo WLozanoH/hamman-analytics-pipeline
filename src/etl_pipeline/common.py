@@ -60,10 +60,7 @@ def extract_first_name_first_surname(nombre):
     if len(tokens) >= 4:
         return f"{tokens[0]} {tokens[2]}"
 
-    elif len(tokens) == 3:
-        return f"{tokens[0]} {tokens[1]}"
-
-    elif len(tokens) == 2:
+    elif len(tokens) == 3 or len(tokens) == 2:
         return f"{tokens[0]} {tokens[1]}"
 
     elif len(tokens) == 1:

@@ -7,6 +7,8 @@ try:
 except ImportError:  # pragma: no cover - permite importar como src.etl_pipeline
     from ..config import OUTPUT_PATH
 
+logger = logging.getLogger(__name__)
+
 
 def build_final_dataset(df):
     """Selecciona columnas finales del dataset."""
@@ -32,5 +34,5 @@ def build_final_dataset(df):
 def load_data(df_final):
     """Exporta dataset limpio."""
 
-    logging.info("Exportando dataset limpio")
+    logger.info("Exportando dataset limpio")
     df_final.to_csv(OUTPUT_PATH, index=False)
