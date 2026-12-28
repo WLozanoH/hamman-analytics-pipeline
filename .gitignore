@@ -23,3 +23,13 @@ data/processed/
 
 # notebooks
 notebooks/
+
+# Lint cache
+.ruff_cache/
+
+# Power BI: el proyecto local contiene datos sensibles, solo se versionan capturas y documentación
+power_bi/*.pbip
+power_bi/*.Report/
+power_bi/*.SemanticModel/
+*.pbix
+*.pbit
